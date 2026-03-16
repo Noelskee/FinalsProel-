@@ -1,0 +1,226 @@
+@* ============================================================
+   Views/Admin/UserForm.cshtml
+   Add (Id == 0) or Edit (Id > 0) an Admin account.
+   Password is required on add; optional on edit (blank = keep).
+   Model     : UserFormViewModel
+   Posted to : POST /Admin/UserForm
+   ============================================================ *@
+@model Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels.UserFormViewModel
+@{
+    bool isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Admin" : "Add Admin";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+<style>
+/* ── UserForm – reuses the project's pf-* admin form theme ── */
+.pf-wrap { max-width: 680px; }
+.pf-card {
+    background: var(--card);
+    border: 1px solid var(--bdr);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+}
+.pf-card-header {
+    padding: 1.1rem 1.5rem .85rem;
+    border-bottom: 1px solid var(--bdr);
+    display: flex; align-items: center; gap: .6rem;
+}
+.pf-card-header-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: rgba(34,197,94,.12);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--g400); font-size: .85rem;
+}
+.pf-card-title {
+    font-family: 'Outfit', sans-serif; font-size: .93rem;
+    font-weight: 700; color: var(--txt); margin: 0;
+}
+.pf-card-body { padding: 1.5rem; }
+.pf-label {
+    font-size: .75rem; font-weight: 700; color: var(--txt2);
+    margin-bottom: .35rem; display: block;
+    text-transform: uppercase; letter-spacing: .04em;
+}
+.pf-input {
+    width: 100%; background: var(--card2);
+    border: 1px solid var(--bdr2); border-radius: 9px;
+    color: var(--txt); font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: .88rem; padding: .6rem .85rem;
+    transition: border-color .18s, box-shadow .18s;
+    outline: none;
+}
+.pf-input::placeholder { color: var(--muted); }
+.pf-input:hover  { border-color: rgba(34,197,94,.3); }
+.pf-input:focus  { border-color: var(--g400); box-shadow: 0 0 0 3px rgba(34,197,94,.15); background: var(--card); }
+.pf-toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .85rem 1rem; border-radius: 10px;
+    border: 1px solid var(--bdr2); background: var(--card2);
+    transition: border-color .18s, background .18s;
+}
+.pf-toggle-row:hover { border-color: rgba(34,197,94,.3); background: rgba(34,197,94,.04); }
+.pf-toggle-label { font-size: .85rem; font-weight: 600; color: var(--txt); margin: 0; cursor: pointer; }
+.pf-toggle-sub   { font-size: .75rem; color: var(--muted); margin-top: .15rem; }
+.pf-toggle-switch {
+    position: relative; display: inline-block;
+    width: 44px; height: 24px; flex-shrink: 0;
+}
+.pf-toggle-switch input { opacity: 0; width: 0; height: 0; }
+.pf-toggle-slider {
+    position: absolute; inset: 0; background: var(--bdr2);
+    border-radius: 24px; cursor: pointer;
+    transition: background .2s;
+}
+.pf-toggle-slider::before {
+    content: ''; position: absolute;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; left: 3px; top: 3px;
+    transition: transform .2s;
+}
+.pf-toggle-switch input:checked + .pf-toggle-slider { background: var(--g400); }
+.pf-toggle-switch input:checked + .pf-toggle-slider::before { transform: translateX(20px); }
+.pf-btn-submit {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .65rem 1.5rem; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, var(--g500), var(--g700));
+    color: #fff; font-family: 'Outfit', sans-serif;
+    font-size: .9rem; font-weight: 700; cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+}
+.pf-btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(22,163,74,.4); }
+.pf-btn-cancel {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .65rem 1.3rem; border-radius: 10px;
+    border: 1px solid var(--bdr2); background: transparent;
+    color: var(--txt2); font-family: 'Outfit', sans-serif;
+    font-size: .9rem; font-weight: 600; cursor: pointer;
+    text-decoration: none; transition: background .15s, color .15s;
+}
+.pf-btn-cancel:hover { background: rgba(255,255,255,.04); color: var(--txt); border-color: rgba(34,197,94,.3); }
+.val-err { color: var(--red); font-size: .76rem; margin-top: .3rem; display: block; }
+.hint-txt { font-size: .75rem; color: var(--muted); margin-top: .3rem; }
+</style>
+}
+
+<div class="pf-page-header" style="display:flex;align-items:center;gap:14px;margin-bottom:2rem">
+    <div style="width:42px;height:42px;border-radius:12px;background:rgba(34,197,94,.12);
+                display:flex;align-items:center;justify-content:center;color:var(--g400);font-size:1.1rem">
+        <i class="fas @(isEdit ? "fa-user-edit" : "fa-user-plus")"></i>
+    </div>
+    <div>
+        <h5 style="font-family:'Outfit',sans-serif;font-weight:800;color:var(--txt);margin:0">
+            @ViewData["Title"]
+        </h5>
+        <small style="color:var(--muted)">
+            @(isEdit ? "Update details for this admin account." : "Create a new back-office admin account.")
+        </small>
+    </div>
+</div>
+
+<div class="pf-wrap">
+    <form asp-action="UserForm" method="post">
+        @Html.AntiForgeryToken()
+        @* Hidden Id: 0 = INSERT, > 0 = UPDATE *@
+        <input type="hidden" asp-for="Id" />
+
+        @* ── Account Details card ── *@
+        <div class="pf-card">
+            <div class="pf-card-header">
+                <div class="pf-card-header-icon"><i class="fas fa-id-card"></i></div>
+                <h6 class="pf-card-title">Account Details</h6>
+            </div>
+            <div class="pf-card-body">
+
+                @* Username *@
+                <div style="margin-bottom:1.1rem">
+                    <label class="pf-label">Username <span style="color:var(--red)">*</span></label>
+                    <input asp-for="Username" class="pf-input" placeholder="e.g. jsmith" autocomplete="off" />
+                    <span asp-validation-for="Username" class="val-err"></span>
+                </div>
+
+                @* Email *@
+                <div>
+                    <label class="pf-label">Email Address <span style="color:var(--red)">*</span></label>
+                    <input asp-for="Email" class="pf-input" placeholder="admin@catrontech.ph" autocomplete="off" />
+                    <span asp-validation-for="Email" class="val-err"></span>
+                </div>
+            </div>
+        </div>
+
+        @* ── Password card ── *@
+        <div class="pf-card">
+            <div class="pf-card-header">
+                <div class="pf-card-header-icon"><i class="fas fa-lock"></i></div>
+                <h6 class="pf-card-title">
+                    Password
+                    @if (isEdit)
+                    {
+                        <span style="font-weight:400;color:var(--muted);font-size:.8rem;margin-left:.4rem">
+                            – leave blank to keep current
+                        </span>
+                    }
+                </h6>
+            </div>
+            <div class="pf-card-body">
+
+                @* Password *@
+                <div style="margin-bottom:1.1rem">
+                    <label class="pf-label">
+                        Password
+                        @if (!isEdit) { <span style="color:var(--red)">*</span> }
+                    </label>
+                    <input asp-for="Password" type="password" class="pf-input"
+                           placeholder="@(isEdit ? "Leave blank to keep existing password" : "Minimum 6 characters")"
+                           autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="val-err"></span>
+                </div>
+
+                @* Confirm Password *@
+                <div>
+                    <label class="pf-label">Confirm Password</label>
+                    <input asp-for="ConfirmPassword" type="password" class="pf-input"
+                           placeholder="Re-enter the password" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="val-err"></span>
+                </div>
+            </div>
+        </div>
+
+        @* ── Status card ── *@
+        <div class="pf-card">
+            <div class="pf-card-header">
+                <div class="pf-card-header-icon"><i class="fas fa-toggle-on"></i></div>
+                <h6 class="pf-card-title">Account Status</h6>
+            </div>
+            <div class="pf-card-body">
+                <div class="pf-toggle-row">
+                    <label class="pf-toggle-label" for="IsActive">
+                        Account Active
+                        <div class="pf-toggle-sub">Inactive admins cannot log in to the admin panel.</div>
+                    </label>
+                    <label class="pf-toggle-switch">
+                        <input asp-for="IsActive" type="checkbox" id="IsActive" />
+                        <span class="pf-toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        @* ── Submit / Cancel ── *@
+        <div style="display:flex;gap:.75rem;align-items:center">
+            <button type="submit" class="pf-btn-submit">
+                <i class="fas @(isEdit ? "fa-save" : "fa-plus")"></i>
+                @(isEdit ? "Save Changes" : "Create Admin")
+            </button>
+            <a href="/Admin/UserManagement" class="pf-btn-cancel">
+                <i class="fas fa-times"></i>Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

@@ -1,0 +1,148 @@
+@* ============================================================
+   Views/Admin/UserManagement.cshtml
+   Lists all Admin accounts. Admins can be edited or toggled
+   active/inactive. The currently logged-in admin and the
+   seed admin (Id == 1) are protected from deactivation.
+   Model   : IEnumerable<Admin>
+   ViewBag : CurrentAdminId (int)
+   ============================================================ *@
+@model IEnumerable<Catron_Computer_Technology_PROEL4W_FINALS_.Models.Admin>
+@{
+    ViewData["Title"] = "User Management"; Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    int currentAdminId = (int)ViewBag.CurrentAdminId;
+}
+
+@* ── Page header ── *@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 style="font-family:'Outfit',sans-serif;font-weight:800;color:var(--txt);margin:0">
+            User Management
+        </h5>
+        <small style="color:var(--muted)">
+            @Model.Count() admin account(s) · @Model.Count(a => a.IsActive) active
+        </small>
+    </div>
+    <a href="/Admin/UserForm" class="btn-primary-sm">
+        <i class="fas fa-plus"></i>Add Admin
+    </a>
+</div>
+
+@* ── Search toolbar ── *@
+<div class="toolbar mb-4">
+    <div class="search-box flex-grow-1">
+        <i class="fas fa-search"></i>
+        <input type="text" id="userSearch" placeholder="Search by username or email…" oninput="filterUsers()" />
+    </div>
+</div>
+
+@* ── Admin accounts table ── *@
+<div class="admin-card">
+    <table class="data-table" id="userTable">
+        <thead>
+            <tr>
+                <th>Admin</th>
+                <th>Email</th>
+                <th>Created</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var admin in Model)
+            {
+                <tr data-search="@admin.Username @admin.Email">
+
+                    @* Avatar + username with YOU / Primary badges *@
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width:36px;height:36px;border-radius:50%;
+                                        background:linear-gradient(135deg,var(--g500),var(--g700));
+                                        display:flex;align-items:center;justify-content:center;
+                                        color:#fff;font-weight:800;font-size:.75rem;flex-shrink:0">
+                                @admin.Username.Substring(0, 1).ToUpper()
+                            </div>
+                            <div>
+                                <div style="font-weight:700;color:var(--txt);font-size:.87rem">
+                                    @admin.Username
+                                    @if (admin.Id == currentAdminId)
+                                    {
+                                        <span class="badge badge-blue" style="margin-left:.35rem">YOU</span>
+                                    }
+                                    @if (admin.Id == 1)
+                                    {
+                                        <span class="badge badge-amber" style="margin-left:.35rem">Primary</span>
+                                    }
+                                </div>
+                                <div style="font-size:.72rem;color:var(--muted)">Admin #@admin.Id</div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td style="color:var(--txt2);font-size:.83rem">@admin.Email</td>
+                    <td style="color:var(--muted);font-size:.78rem">@admin.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+
+                    @* Active / Inactive badge *@
+                    <td>
+                        <span class="badge @(admin.IsActive ? "badge-green" : "badge-red")">
+                            @(admin.IsActive ? "Active" : "Inactive")
+                        </span>
+                    </td>
+
+                    @* Edit + Toggle buttons *@
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="/Admin/UserForm/@admin.Id" class="btn-outline-sm">
+                                <i class="fas fa-edit"></i>Edit
+                            </a>
+
+                            @* Self and seed admin are protected from toggle *@
+                            @if (admin.Id != currentAdminId && admin.Id != 1)
+                            {
+                                <form asp-action="ToggleAdminStatus" asp-route-id="@admin.Id"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Toggle status for @admin.Username?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="@(admin.IsActive ? "btn-danger-sm" : "btn-success-sm")">
+                                        @(admin.IsActive ? "Deactivate" : "Activate")
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="btn-outline-sm" style="opacity:.4;cursor:default">
+                                    <i class="fas fa-lock"></i>Protected
+                                </span>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <i class="fas fa-user-slash"></i>
+                            <p>No admin accounts found.</p>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        /* Live search filter for the admin table */
+        function filterUsers() {
+            var q = document.getElementById('userSearch').value.toLowerCase();
+            document.querySelectorAll('#userTable tbody tr').forEach(function (row) {
+                var text = (row.dataset.search || row.textContent).toLowerCase();
+                row.style.display = text.includes(q) ? '' : 'none';
+            });
+        }
+    </script>
+}

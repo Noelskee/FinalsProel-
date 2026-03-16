@@ -1,0 +1,132 @@
+@* ============================================================
+   Views/Admin/Categories.cshtml
+   Lists all product categories with their product count,
+   icon preview, and active status.
+   Model : IEnumerable<Category>
+   ============================================================ *@
+@model IEnumerable<Catron_Computer_Technology_PROEL4W_FINALS_.Models.Category>
+@{
+    ViewData["Title"] = "Categories"; Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* ── Page header ── *@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 style="font-family:'Outfit',sans-serif;font-weight:800;color:var(--txt);margin:0">
+            Category Management
+        </h5>
+        <small style="color:var(--muted)">
+            @Model.Count() categories · @Model.Count(c => c.IsActive) active
+        </small>
+    </div>
+    <a href="/Admin/CategoryForm" class="btn-primary-sm">
+        <i class="fas fa-plus"></i>Add Category
+    </a>
+</div>
+
+@* ── Search toolbar ── *@
+<div class="toolbar mb-4">
+    <div class="search-box flex-grow-1">
+        <i class="fas fa-search"></i>
+        <input type="text" id="catSearch" placeholder="Search categories…" oninput="filterCats()" />
+    </div>
+</div>
+
+@* ── Categories table ── *@
+<div class="admin-card">
+    <table class="data-table" id="catTable">
+        <thead>
+            <tr>
+                <th style="width:52px">Icon</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Products</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var cat in Model)
+            {
+                <tr data-search="@cat.Name @cat.Description">
+
+                    @* Icon preview *@
+                    <td style="text-align:center">
+                        <div style="width:36px;height:36px;border-radius:9px;
+                                    background:rgba(34,197,94,.12);
+                                    display:flex;align-items:center;justify-content:center;
+                                    color:var(--g400);font-size:1rem">
+                            <i class="@(!string.IsNullOrEmpty(cat.IconClass) ? cat.IconClass : "fas fa-folder")"></i>
+                        </div>
+                    </td>
+
+                    @* Name *@
+                    <td>
+                        <div style="font-weight:700;color:var(--txt);font-size:.87rem">@cat.Name</div>
+                        <div style="font-size:.72rem;color:var(--muted)">ID #@cat.Id</div>
+                    </td>
+
+                    @* Description *@
+                    <td style="color:var(--txt2);font-size:.83rem">
+                        @(string.IsNullOrWhiteSpace(cat.Description) ? "—" : cat.Description)
+                    </td>
+
+                    @* Product count badge *@
+                    <td>
+                        <span class="badge badge-blue">@cat.Products.Count product(s)</span>
+                    </td>
+
+                    @* Active / Inactive badge *@
+                    <td>
+                        <span class="badge @(cat.IsActive ? "badge-green" : "badge-red")">
+                            @(cat.IsActive ? "Active" : "Inactive")
+                        </span>
+                    </td>
+
+                    @* Edit + Toggle buttons *@
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="/Admin/CategoryForm/@cat.Id" class="btn-outline-sm">
+                                <i class="fas fa-edit"></i>Edit
+                            </a>
+                            <form asp-action="ToggleCategoryStatus" asp-route-id="@cat.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Toggle status for @cat.Name?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit"
+                                        class="@(cat.IsActive ? "btn-danger-sm" : "btn-success-sm")">
+                                    @(cat.IsActive ? "Deactivate" : "Activate")
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="fas fa-tags"></i>
+                            <p>No categories found. <a href="/Admin/CategoryForm">Add one now.</a></p>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        /* Live search filter for the categories table */
+        function filterCats() {
+            var q = document.getElementById('catSearch').value.toLowerCase();
+            document.querySelectorAll('#catTable tbody tr').forEach(function (row) {
+                var text = (row.dataset.search || row.textContent).toLowerCase();
+                row.style.display = text.includes(q) ? '' : 'none';
+            });
+        }
+    </script>
+}
